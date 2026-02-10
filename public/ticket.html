@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Tickets</title>
+    <link rel="stylesheet" href="tickets.css">
+</head>
+<body>
+<div class="container"><center>
+    <h1>Tickets</h1>
+    <form id="addTicketForm">
+        <input type="number" id="passenger_id" placeholder="Passenger Id" required>
+        <input type="number" id="bus_id" placeholder="Bus Id" required>
+        <input type="date" id="travel_date" placeholder="Travel date" required>
+        <button type="submit">Add Ticket</button>
+    </form>
+
+    <table id="TicketTable">
+        <thead>
+            <tr>
+                <th>Passenger Id</th>
+                <th>Bus Id</th>
+                <th>Travel date</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table></center>
+</div>
+
+<script>
+const form = document.getElementById('addTicketForm');
+const tableBody = document.querySelector('#ticketTable tbody');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const passenger_id = document.getElementById('passenger_id').value;
+    const bus_id = document.getElementById('bus_id').value;
+    const travel_date = document.getElementById('travel_date').value;
+
+    await fetch('/tickets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passenger_id, bus_id, travel_date })
+    });
+
+    loadTickets();
+    form.reset();
+});
+
+async function loadTickets() {
+    const res = await fetch('/tickets');
+    const data = await res.json();
+
+    tableBody.innerHTML = '';
+    data.forEach(p => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td>${p.passenger_id}</td><td>${p.bus_id}</td><td>${p.travel_date}</td>`;
+        tableBody.appendChild(row);
+    });
+}
+
+loadTickets();
+</script>
+</body>
+</html>

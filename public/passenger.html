@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Passengers</title>
+    <link rel="stylesheet" href="passengers.css">
+</head>
+<body>
+<div class="container"><center>
+    <h1>Passengers</h1>
+    <form id="addPassengerForm">
+        <input type="text" id="name" placeholder="Passenger Name" required>
+        <input type="text" id="phone" placeholder="Phone Number" required>
+        <button type="submit">Add Passenger</button>
+    </form>
+
+    <table id="passengerTable">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table></center>
+</div>
+
+<script>
+const form = document.getElementById('addPassengerForm');
+const tableBody = document.querySelector('#passengerTable tbody');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const name = document.getElementById('name').value;
+  const phone = document.getElementById('phone').value;
+
+  const res = await fetch('/passengers', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, phone })
+  });
+
+  if (!res.ok) {
+    alert('Error adding passenger');
+    return;
+  }
+
+  loadPassengers();
+  form.reset();
+});
+
+async function loadPassengers() {
+  const res = await fetch('/passengers');
+  const data = await res.json();
+
+  tableBody.innerHTML = '';
+  data.forEach(p => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${p.passenger_id}</td>
+      <td>${p.name}</td>
+      <td>${p.phone}</td>
+    `;
+    tableBody.appendChild(row);
+  });
+}
+
+loadPassengers();
+</script>
+
+</body>
+</html>
